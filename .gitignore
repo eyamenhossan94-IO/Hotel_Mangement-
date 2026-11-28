@@ -1,0 +1,5 @@
+.venv/
+__pycache__/
+*.py[cod]
+hotel_data.json
+hotel_data.json.tmp
