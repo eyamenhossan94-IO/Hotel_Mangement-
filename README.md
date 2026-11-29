@@ -1,41 +1,31 @@
-# Hotel Booking Management System
+# Hotel Booking Management System — README
 
-## Run the Web App
+## How to Run the Application
 
-The project includes a responsive browser-based hotel dashboard. It uses Python's
-standard library and the existing `hotel_data.json` file; no packages or database
-are required.
+### Requirements
+- Python 3.10 or higher
+- No external libraries required (uses only the Python standard library)
+- Visual Studio Code (recommended IDE)
 
-Python 3.10 or later is required.
+### Setup Steps
 
-1. Open a terminal in the project folder.
-2. Start the local web server:
+1. **Download / clone the project folder** to your local machine.
+2. Open a terminal or Command Prompt.
+3. Navigate into the project folder:
    ```
-   python hotel_web.py
+   cd path\to\hotel_system
    ```
-3. Open **http://127.0.0.1:8000** in your browser. Keep the terminal open while
-   using the website; press **Ctrl+C** to stop it.
-
-The web server binds to your own computer only. To publish the site to the
-internet, deploy it through a hosting provider and configure production hosting,
-HTTPS, and access controls first.
-
-The web dashboard supports guest registration, room availability, booking
-creation, check-in, check-out, cancellations, and summary reports. Changes are
-saved to `hotel_data.json`, which is shared with the console application.
-
-## Run the Console App
-
-The original command-line application remains available:
+4. Run the application:
    ```
    python hotel_booking_system.py
    ```
+5. The main menu will appear in the console. Use the numbered options to navigate.
 
 ### Data Files
 
 | File | Purpose |
 |------|---------|
-| `hotel_data.json` | Persistent storage for all guests, rooms, bookings and payment records. Updated automatically when changes are made. |
+| `hotel_data.json` | Persistent storage for all guests, rooms, bookings and payment records. Created automatically when you choose **Save Data** (option 11). |
 
 - If `hotel_data.json` does not exist the system starts with the default room inventory (8 rooms) and an empty guest/booking list.
 - The data file is plain JSON and can be opened in any text editor.
@@ -47,22 +37,22 @@ The original command-line application remains available:
 hotel_system/
 │
 ├── hotel_booking_system.py   ← Main application (single file)
-├── hotel_web.py              ← Local web server and booking API
-├── web/                      ← Website interface and styling
-└── hotel_data.json           ← Shared guest, room and booking data
+└── hotel_data.json           ← Created on first save (do not delete while running)
 ```
 
 ### Quick-Start Workflow
 
-1. Start the web app with `python hotel_web.py`.
-2. Select **Guests → Add guest** and enter guest details.
-3. Use the **Rooms** page to see current availability.
-4. Choose **New booking** and enter the guest, room, check-in date, and nights.
-5. Use the booking actions to check guests in/out or cancel a booking.
-6. Visit **Reports** for revenue and booking summaries.
+1. Start the application.
+2. Select **1 — Register Guest** and enter guest details.
+3. Select **6 — View Room Status** to see available rooms.
+4. Select **3 — Create Booking** (you will need a guest ID and room number).
+5. Select **4 — Check In Guest** using the booking ID.
+6. Select **5 — Check Out and Pay** when the stay is finished.
+7. Select **8 — Reports** to view system analytics.
+8. Select **11 — Save Data** before exiting to persist all changes.
 
 ### Notes
-- Inputs are validated. Invalid values display a clear message in the website.
+- All inputs are validated. Invalid values display a clear message and re-prompt.
 - Dates must be entered in YYYY-MM-DD format (e.g. 2026-12-25).
 - Phone numbers: 7–15 digits, optional leading '+'.
 - Email addresses: standard format (user@domain.com).
