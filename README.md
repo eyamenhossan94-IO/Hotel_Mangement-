@@ -1,77 +1,101 @@
-# Yeam Thirty One — Hotel Booking Management System
+<div align="center">
 
-## Run the website
+<h1>YEAM THIRTY ONE</h1>
+<h3>A boutique hotel booking &amp; management experience</h3>
+<p><strong>A thoughtful digital stay for Laksam, Cumilla, Bangladesh.</strong></p>
+<p>
+  <img src="https://img.shields.io/badge/Python-3.10%2B-73538A?style=for-the-badge&amp;logo=python&amp;logoColor=white" alt="Python 3.10 or later">
+  <img src="https://img.shields.io/badge/Frontend-HTML%20%2B%20CSS%20%2B%20JS-B7985E?style=for-the-badge" alt="HTML, CSS, and JavaScript">
+  <img src="https://img.shields.io/badge/Backend-Python%20standard%20library-51415F?style=for-the-badge" alt="Python standard library backend">
+</p>
+<p>
+  <a href="#highlights">Highlights</a> ·
+  <a href="#run-locally">Run locally</a> ·
+  <a href="#project-structure">Project structure</a>
+</p>
 
-Requires Python 3.10 or later. No additional packages are needed.
+</div>
 
-1. Open a terminal in the project folder.
-2. Start the website:
+---
 
-   ```powershell
-   python hotel_web.py
-   ```
+Yeam Thirty One is a hotel website and management project built around a calm,
+purple-and-gold visual identity. Guests can explore rooms and services, check
+dates, request a reservation, and view an itemized stay estimate. A lightweight
+Python server handles room inventory, bookings, guest accounts, and reviews.
 
-3. Visit [http://localhost:8000](http://localhost:8000) in your browser.
-4. Stop the website with **Ctrl+C** in the terminal.
+## Highlights
 
-The booking form checks room availability and saves reservations with an
-itemised BDT bill to `hotel_data.json`. The site includes five room types,
-sample restaurant dishes and prices, plus selectable pool, gym and crane
-sky-dinner requests. Pool access is BDT 800 per guest for one visit, gym access
-is BDT 500 per guest for one visit, and sky dinner is BDT 5,000 per person
-(single BDT 5,000; couple BDT 10,000). Breakfast is BDT 450 per guest per night
-and parking is BDT 300 per night.
+| Guest experience | Hotel operations |
+| --- | --- |
+| Responsive hotel website with sticky navigation and an automatically advancing hero | Python booking API with date-overlap checks |
+| Five room types, sample restaurant menu, and selectable hotel services | Near-live availability refresh for active date searches |
+| Check-in/out calendars, stay-length estimates, and an itemized booking slip | Console-based room and booking management |
+| Guest accounts and reviews | Local JSON storage with no third-party Python packages |
 
-Guests can edit check-in and check-out dates in the reservation form; the stay
-summary shows both nights and calendar days. A successful reservation opens
-its itemised booking slip. Room availability refreshes every five seconds for
-the current date search, and the server checks availability again when a
-reservation is submitted. The JSON-file inventory and availability are shared
-by visitors using this running server; a multi-server public deployment needs
-a shared database to keep inventory consistent.
+### Rooms & sample rates
 
-Room and restaurant rates are editable sample prices and must be confirmed by
-the hotel before publication. Guests can choose to pay by card or cash at the
-property. This project does not collect card details or process online
-payments. Sky dinner requests require hotel confirmation and suitable weather.
-Existing bookings keep their recorded totals and legacy currency; new room
-rates and reservations use BDT.
+| Room | Sample rate per night |
+| --- | ---: |
+| Standard Room | BDT 3,500 |
+| Deluxe Room | BDT 5,500 |
+| Family Room | BDT 7,500 |
+| Suite | BDT 8,500 |
+| Executive Suite | BDT 12,000 |
 
-Reservations and enquiries: 01897677102, 01736154001 or yeam31@gmail.com.
+Guests can also request breakfast, parking, swimming pool and gym access, or a
+crane sky-dinner. Selected extras appear as separate items in the booking slip.
 
-Guests can create an account to sign in and submit one review. Account
-credentials and reviews are stored in the local, Git-ignored
-`hotel_web_data.json`; passwords are stored as salted PBKDF2 hashes. Browser
-sessions are cleared when the website server stops.
+## Run locally
 
-The website lists the hotel location as Laksam, Cumilla, Bangladesh and includes
-an automatically changing hero-photo slideshow and a static photo gallery. Its room-tour, room-service, restaurant and
-chef photos are illustrative stock previews, not verified footage of this
-property; replace them with Yeam Thirty One's own room, restaurant and
-hospitality media before publishing. The website is intended for local
-development, not public production; a public deployment needs HTTPS and a
-production-ready payment provider.
+**Requirements:** Python 3.10 or later. No additional packages are needed.
 
-## Run the console application
+```bash
+git clone https://github.com/eyamenhossan94-IO/Hotel_Mangement-.git
+cd Hotel_Mangement-
+python hotel_web.py
+```
 
-```powershell
+Open [http://localhost:8000](http://localhost:8000). Stop the server with
+**Ctrl+C**.
+
+### Run the tests
+
+```bash
+python -m unittest -v
+```
+
+### Run the console application
+
+```bash
 python hotel_booking_system.py
 ```
 
-The original hotel management menu remains available alongside the website.
-
-## Project files
+## Project structure
 
 | File | Purpose |
-|------|---------|
-| `index.html`, `styles.css`, `app.js` | Responsive Yeam Thirty One hotel website |
-| `hotel_web.py` | Website server, accounts, reviews, room availability and itemised reservations |
+| --- | --- |
+| `index.html` | Hotel website structure and content |
+| `styles.css` | Responsive purple-and-gold visual design |
+| `app.js` | Slideshow, booking flow, availability refresh, accounts, and reviews |
+| `hotel_web.py` | Local website server and booking API |
 | `hotel_booking_system.py` | Console hotel-management application |
-| `hotel_data.json` | Persistent guests, rooms and bookings; created when data is saved |
-| `hotel_web_data.json` | Local website accounts and guest reviews; created on first use and Git-ignored |
+| `test_hotel_web.py` | Booking, inventory, account, and review integration tests |
+| `hotel_data.json` | Local rooms, guests, and booking records; created at runtime |
+| `hotel_web_data.json` | Local guest accounts and reviews; created at runtime |
 
-The room inventory starts with thirteen rooms across five types if
-`hotel_data.json` does not exist.
-All application data is stored as JSON; no database or third-party Python
-packages are required. The website's hotel photography and optional web fonts
-plus the placeholder hotel film are loaded from external hosts.
+The JSON data files are Git-ignored and are not included in the repository.
+
+## Notes before publishing
+
+- Room rates, restaurant prices, and menu items are samples. Confirm them with
+  the hotel before publishing.
+- Photos and hotel-film clips are illustrative stock previews, not verified
+  footage of Yeam Thirty One. Replace them with property-owned media.
+- Reservation contacts and location are displayed on the site; verify them
+  before sharing it publicly.
+- This project is for local development, not production hosting. The JSON
+  inventory is shared by visitors of the same running server; a multi-server
+  deployment needs shared storage, HTTPS, and production-ready session and
+  payment services.
+- The site does not collect card details or process online payments. Choosing
+  card or cash only records the requested payment method for the hotel.
