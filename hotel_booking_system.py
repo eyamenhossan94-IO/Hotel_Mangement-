@@ -35,6 +35,11 @@ def clear_line():
     print("-" * 60)
 
 
+def format_money(amount, currency="BDT"):
+    """Format a monetary amount with its stored currency."""
+    return f"{currency} {amount:,.2f}"
+
+
 def banner(text):
     """Print a prominent section banner."""
     print("\n" + "=" * 60)
@@ -181,7 +186,7 @@ class Room:
     Attributes (protected):
         _room_number : unique room identifier (e.g. '101')
         _room_type   : descriptive type label
-        _nightly_rate: base rate per night (AUD)
+        _nightly_rate: base rate per night (BDT)
         _status      : 'Available', 'Reserved' or 'Occupied'
     """
 
@@ -230,8 +235,8 @@ class Room:
 
     def display(self):
         """Print a one-line room summary."""
-        print(f"  Room {self._room_number:<6} | {self._room_type:<14} | "
-              f"${self._nightly_rate:<7.2f}/night | Status: {self._status}")
+        print(f"  Room {self._room_number:<6} | {self._room_type:<16} | "
+              f"{format_money(self._nightly_rate):<14}/night | Status: {self._status}")
 
     def to_dict(self):
         """Serialise to dictionary."""
@@ -255,6 +260,10 @@ class Room:
             obj = DeluxeRoom(data["room_number"])
         elif rtype == "Suite":
             obj = Suite(data["room_number"])
+        elif rtype == "Family Room":
+            obj = FamilyRoom(data["room_number"])
+        elif rtype == "Executive Suite":
+            obj = ExecutiveSuite(data["room_number"])
         else:
             obj = cls(data["room_number"], rtype, data["nightly_rate"])
         obj._status = data["status"]
@@ -262,9 +271,9 @@ class Room:
 
 
 class StandardRoom(Room):
-    """Standard Room — $120 per night."""
+    """Standard Room — BDT 3,500 per night."""
 
-    RATE = 120.0
+    RATE = 3500.0
 
     def __init__(self, room_number):
         super().__init__(room_number, "Standard Room", StandardRoom.RATE)
@@ -275,9 +284,9 @@ class StandardRoom(Room):
 
 
 class DeluxeRoom(Room):
-    """Deluxe Room — $180 per night."""
+    """Deluxe Room — BDT 5,500 per night."""
 
-    RATE = 180.0
+    RATE = 5500.0
 
     def __init__(self, room_number):
         super().__init__(room_number, "Deluxe Room", DeluxeRoom.RATE)
@@ -288,9 +297,9 @@ class DeluxeRoom(Room):
 
 
 class Suite(Room):
-    """Suite — $260 per night."""
+    """Suite — BDT 8,500 per night."""
 
-    RATE = 260.0
+    RATE = 8500.0
 
     def __init__(self, room_number):
         super().__init__(room_number, "Suite", Suite.RATE)
@@ -298,6 +307,30 @@ class Suite(Room):
     def calculate_cost(self, nights):
         """Override: Suite rate × nights."""
         return Suite.RATE * nights
+
+
+class FamilyRoom(Room):
+    """Family Room — BDT 7,500 per night."""
+
+    RATE = 7500.0
+
+    def __init__(self, room_number):
+        super().__init__(room_number, "Family Room", FamilyRoom.RATE)
+
+    def calculate_cost(self, nights):
+        return FamilyRoom.RATE * nights
+
+
+class ExecutiveSuite(Room):
+    """Executive Suite — BDT 12,000 per night."""
+
+    RATE = 12000.0
+
+    def __init__(self, room_number):
+        super().__init__(room_number, "Executive Suite", ExecutiveSuite.RATE)
+
+    def calculate_cost(self, nights):
+        return ExecutiveSuite.RATE * nights
 
 
 # ---------------------------------------------------------------------------
@@ -314,6 +347,8 @@ class Booking:
         __room_number : references a Room
         __check_in    : check-in date (date object, stored as ISO string)
         __nights      : number of nights (positive integer)
+        __guests      : number of guests
+        __billing     : optional itemised website reservation bill
         __status      : booking lifecycle status
         __service_fee : optional service charge added at checkout
         __total_paid  : total amount paid (set at checkout)
@@ -323,13 +358,17 @@ class Booking:
     COMPLETED = "Completed"
     CANCELLED = "Cancelled"
 
-    def __init__(self, booking_id, guest_id, room_number, check_in, nights):
+    def __init__(self, booking_id, guest_id, room_number, check_in, nights,
+                 guests=1, billing=None, currency="BDT"):
         self.__booking_id  = booking_id
         self.__guest_id    = guest_id
         self.__room_number = room_number
         # Accept both date objects and ISO strings
         self.__check_in    = check_in if isinstance(check_in, date) else parse_date(check_in)
         self.__nights      = nights
+        self.__guests      = guests
+        self.__billing     = billing
+        self.__currency    = currency
         self.__status      = Booking.ACTIVE
         self.__service_fee = 0.0
         self.__total_paid  = 0.0
@@ -354,6 +393,18 @@ class Booking:
     @property
     def nights(self):
         return self.__nights
+
+    @property
+    def guests(self):
+        return self.__guests
+
+    @property
+    def billing(self):
+        return self.__billing
+
+    @property
+    def currency(self):
+        return self.__currency
 
     @property
     def status(self):
@@ -399,21 +450,26 @@ class Booking:
         print(f"  Check-out    : {self.check_out_date()}")
         print(f"  Status       : {self.__status}")
         if self.__status == Booking.COMPLETED:
-            print(f"  Service Fee  : ${self.__service_fee:.2f}")
-            print(f"  Total Paid   : ${self.__total_paid:.2f}")
+            print(f"  Service Fee  : {format_money(self.__service_fee, self.__currency)}")
+            print(f"  Total Paid   : {format_money(self.__total_paid, self.__currency)}")
 
     def to_dict(self):
         """Serialise to dictionary."""
-        return {
+        data = {
             "booking_id":  self.__booking_id,
             "guest_id":    self.__guest_id,
             "room_number": self.__room_number,
             "check_in":    self.__check_in.isoformat(),
             "nights":      self.__nights,
+            "guests":      self.__guests,
+            "currency":    self.__currency,
             "status":      self.__status,
             "service_fee": self.__service_fee,
             "total_paid":  self.__total_paid
         }
+        if self.__billing is not None:
+            data["billing"] = self.__billing
+        return data
 
     @classmethod
     def from_dict(cls, data):
@@ -423,7 +479,10 @@ class Booking:
             data["guest_id"],
             data["room_number"],
             parse_date(data["check_in"]),
-            data["nights"]
+            data["nights"],
+            data.get("guests", 1),
+            data.get("billing"),
+            data.get("currency", "AUD")
         )
         obj.__dict__["_Booking__status"]      = data["status"]
         obj.__dict__["_Booking__service_fee"] = data.get("service_fee", 0.0)
@@ -461,9 +520,11 @@ class HotelSystem:
         These defaults are overwritten if saved data is loaded.
         """
         defaults = [
-            StandardRoom("101"), StandardRoom("102"), StandardRoom("103"),
+            StandardRoom("101"), StandardRoom("102"), StandardRoom("103"), StandardRoom("104"),
             DeluxeRoom("201"),   DeluxeRoom("202"),   DeluxeRoom("203"),
-            Suite("301"),        Suite("302")
+            Suite("301"),        Suite("302"),
+            FamilyRoom("401"),   FamilyRoom("402"),
+            ExecutiveSuite("501"), ExecutiveSuite("502")
         ]
         for room in defaults:
             self.__rooms[room.room_number] = room
@@ -563,11 +624,13 @@ class HotelSystem:
             return
 
         print("  Room Types:")
-        print("    1 - Standard Room ($120/night)")
-        print("    2 - Deluxe Room   ($180/night)")
-        print("    3 - Suite         ($260/night)")
+        print("    1 - Standard Room  (BDT 3,500/night)")
+        print("    2 - Deluxe Room    (BDT 5,500/night)")
+        print("    3 - Suite          (BDT 8,500/night)")
+        print("    4 - Family Room    (BDT 7,500/night)")
+        print("    5 - Executive Suite (BDT 12,000/night)")
         while True:
-            choice = input("  Select type (1/2/3): ").strip()
+            choice = input("  Select type (1/2/3/4/5): ").strip()
             if choice == "1":
                 room = StandardRoom(room_number)
                 break
@@ -577,8 +640,14 @@ class HotelSystem:
             elif choice == "3":
                 room = Suite(room_number)
                 break
+            elif choice == "4":
+                room = FamilyRoom(room_number)
+                break
+            elif choice == "5":
+                room = ExecutiveSuite(room_number)
+                break
             else:
-                print("  [!] Please enter 1, 2 or 3.")
+                print("  [!] Please enter a number from 1 to 5.")
 
         self.__rooms[room_number] = room
         print(f"\n  [OK] Room {room_number} ({room.room_type}) added.")
@@ -658,7 +727,7 @@ class HotelSystem:
 
         estimated = room.calculate_cost(nights)
         print(f"\n  [OK] Booking {booking_id} created.")
-        print(f"       Estimated accommodation cost: ${estimated:.2f}")
+        print(f"       Estimated accommodation cost: {format_money(estimated)}")
         pause()
 
     def cancel_booking(self):
@@ -767,12 +836,22 @@ class HotelSystem:
 
         # Polymorphic fee calculation — each Room subclass overrides this
         accommodation = room.calculate_cost(booking.nights)
+        billing = booking.billing
+        currency = booking.currency
+        if isinstance(billing, dict):
+            accommodation = float(billing.get("total", accommodation))
+            currency = billing.get("currency", currency)
+            print("\n  Reservation bill:")
+            for item in billing.get("items", []):
+                print(f"    {item['name']:<28} {format_money(item['amount'], currency)}")
+            print(f"  Room and selected extras : {format_money(accommodation, currency)}")
 
         # Optional service charge
-        print(f"\n  Accommodation charge : ${accommodation:.2f}")
+        if not isinstance(billing, dict):
+            print(f"\n  Accommodation charge : {format_money(accommodation, currency)}")
         print("  Optional service fee (breakfast, parking, etc.).")
         while True:
-            fee_input = input("  Enter service fee amount (0 for none): ").strip()
+            fee_input = input(f"  Enter service fee amount in {currency} (0 for none): ").strip()
             try:
                 service_fee = float(fee_input)
                 if service_fee < 0:
@@ -780,13 +859,13 @@ class HotelSystem:
                 else:
                     break
             except ValueError:
-                print("  [!] Please enter a valid dollar amount.")
+                print("  [!] Please enter a valid BDT amount.")
 
         total = accommodation + service_fee
         clear_line()
-        print(f"  Accommodation : ${accommodation:.2f}")
-        print(f"  Service Fee   : ${service_fee:.2f}")
-        print(f"  TOTAL DUE     : ${total:.2f}")
+        print(f"  Accommodation : {format_money(accommodation, currency)}")
+        print(f"  Service Fee   : {format_money(service_fee, currency)}")
+        print(f"  TOTAL DUE     : {format_money(total, currency)}")
         clear_line()
 
         confirm = input("  Confirm payment? (yes/no): ").strip().lower()
@@ -797,13 +876,17 @@ class HotelSystem:
 
         booking.service_fee = service_fee
         booking.total_paid  = total
+        if isinstance(billing, dict):
+            billing["checkout_service_fee"] = service_fee
+            billing["final_total"] = total
+            billing["payment_status"] = "Paid"
         booking.status      = Booking.COMPLETED
         room.status         = Room.AVAILABLE
 
         guest = self.__find_guest(booking.guest_id)
         name = guest.full_name if guest else booking.guest_id
         print(f"\n  [OK] Check-out complete for '{name}'.")
-        print(f"       Total paid: ${total:.2f}. Room {room.room_number} is now Available.")
+        print(f"       Total paid: {format_money(total, currency)}. Room {room.room_number} is now Available.")
         pause()
 
     # ------------------------------------------------------------------
@@ -848,15 +931,20 @@ class HotelSystem:
         banner("Report — Revenue Summary")
         completed = [b for b in self.__bookings.values()
                      if b.status == Booking.COMPLETED]
-        total_revenue = sum(b.total_paid for b in completed)
         print(f"  Completed bookings : {len(completed)}")
-        print(f"  Total revenue      : ${total_revenue:.2f}")
+        totals_by_currency = {}
+        for booking in completed:
+            totals_by_currency[booking.currency] = (
+                totals_by_currency.get(booking.currency, 0) + booking.total_paid
+            )
+        for currency, total in sorted(totals_by_currency.items()):
+            print(f"  Total revenue ({currency}) : {format_money(total, currency)}")
         if completed:
             clear_line()
             print(f"  {'Booking ID':<14} {'Room':<8} {'Nights':<8} {'Total Paid'}")
             for b in completed:
                 print(f"  {b.booking_id:<14} {b.room_number:<8} "
-                      f"{b.nights:<8} ${b.total_paid:.2f}")
+                      f"{b.nights:<8} {format_money(b.total_paid)}")
         pause()
 
     def report_booking_summary(self):
@@ -874,7 +962,13 @@ class HotelSystem:
     def report_room_type_statistics(self):
         """7.5 Room Type Statistics."""
         banner("Report — Room Type Statistics")
-        counts = {"Standard Room": 0, "Deluxe Room": 0, "Suite": 0}
+        counts = {
+            "Standard Room": 0,
+            "Deluxe Room": 0,
+            "Suite": 0,
+            "Family Room": 0,
+            "Executive Suite": 0,
+        }
         for b in self.__bookings.values():
             room = self.__find_room(b.room_number)
             if room and room.room_type in counts:
