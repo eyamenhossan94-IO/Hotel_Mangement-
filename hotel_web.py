@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import hmac
 import json
+import os
 import re
 import secrets
 import tempfile
@@ -18,8 +19,10 @@ from urllib.parse import parse_qs, urlsplit
 
 
 ROOT = Path(__file__).resolve().parent
-DATA_FILE = ROOT / "hotel_data.json"
-WEB_DATA_FILE = ROOT / "hotel_web_data.json"
+DATA_DIRECTORY = Path(os.environ.get("HOTEL_DATA_DIR", str(ROOT))).expanduser().resolve()
+DATA_FILE = DATA_DIRECTORY / "hotel_data.json"
+WEB_DATA_FILE = DATA_DIRECTORY / "hotel_web_data.json"
+SECURE_COOKIES = os.environ.get("SECURE_COOKIES", "").lower() in ("1", "true", "yes")
 DATA_LOCK = threading.RLock()
 SESSIONS = {}
 SESSION_TTL = 86_400
@@ -193,8 +196,10 @@ class HotelRequestHandler(SimpleHTTPRequestHandler):
         return payload
 
     def _set_session_cookie(self, token, max_age=SESSION_TTL):
+        secure_attribute = "; Secure" if SECURE_COOKIES else ""
         self._session_cookie = (
-            f"yeam_session={token}; HttpOnly; SameSite=Lax; Path=/; Max-Age={max_age}"
+            f"yeam_session={token}; HttpOnly; SameSite=Lax; Path=/; "
+            f"Max-Age={max_age}{secure_attribute}"
         )
 
     def _current_session(self):
@@ -308,7 +313,12 @@ class HotelRequestHandler(SimpleHTTPRequestHandler):
                 SESSIONS.pop(morsel.value, None)
         self._send_json(
             {"authenticated": False},
-            headers={"Set-Cookie": "yeam_session=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0"},
+            headers={
+                "Set-Cookie": (
+                    "yeam_session=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0"
+                    + ("; Secure" if SECURE_COOKIES else "")
+                )
+            },
         )
 
     def _create_review(self, payload):

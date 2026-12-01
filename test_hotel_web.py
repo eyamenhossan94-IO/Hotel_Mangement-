@@ -66,6 +66,20 @@ class HotelWebIntegrationTests(unittest.TestCase):
                 self._capture_cookie(error.headers)
                 return error.code, json.loads(error.read())
 
+    def test_secure_cookie_flag_is_enabled_for_https_deployments(self):
+        handler = object.__new__(hotel_web.HotelRequestHandler)
+        original_setting = hotel_web.SECURE_COOKIES
+        try:
+            hotel_web.SECURE_COOKIES = True
+            handler._set_session_cookie("test-session")
+            self.assertIn("; Secure", handler._session_cookie)
+
+            hotel_web.SECURE_COOKIES = False
+            handler._set_session_cookie("test-session")
+            self.assertNotIn("; Secure", handler._session_cookie)
+        finally:
+            hotel_web.SECURE_COOKIES = original_setting
+
     def _capture_cookie(self, headers):
         cookie = headers.get("Set-Cookie")
         if cookie:

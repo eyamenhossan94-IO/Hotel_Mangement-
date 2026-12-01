@@ -280,6 +280,7 @@ async function loadAvailability() {
   searchedCheckIn = checkIn;
   searchedCheckOut = checkOut;
   const requestId = ++availabilityRequestId;
+  document.querySelector("#rooms").scrollIntoView({ behavior: "smooth", block: "start" });
   showMessage("Finding your room…");
   roomGrid.innerHTML = '<article class="room-card room-skeleton" aria-label="Loading available rooms"></article><article class="room-card room-skeleton" aria-label="Loading available rooms"></article><article class="room-card room-skeleton" aria-label="Loading available rooms"></article>';
   try {
